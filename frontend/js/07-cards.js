@@ -19,6 +19,7 @@ function movieCard(movie) {
   el.style.setProperty("--grad-a", ga);
   el.style.setProperty("--grad-b", gb);
   const isFav = state.favoriteIds.has(movie.id);
+  const isWatchlisted = state.watchlistIds.has(movie.id);
   el.innerHTML = `
     <div class="card-poster">
       <img alt="${escapeHtml(movie.title)} poster">
@@ -26,8 +27,8 @@ function movieCard(movie) {
       ${movie.vote_average ? `<div class="card-badge">★ ${movie.vote_average}</div>` : ""}
       ${movie.match_score != null ? matchRingSVG(movie.match_score) : ""}
       <div class="card-quick">
-        <button class="q-fav" title="Add to favorites">${isFav ? "❤" : "♡"}</button>
-        <button class="q-watch" title="Add to watchlist"><i class="fa-solid fa-plus"></i></button>
+        <button class="q-fav" title="Add to favorites">${isFav ? "<i class='fa-solid fa-video'></i>" : "<i class='fa-solid fa-heart'></i>"}</button>
+        <button class="q-watch" title="Add to watchlist">${isWatchlisted ? "<i class='fa-solid fa-eye'></i>" : "<i class='fa-solid fa-plus'></i>"}</button>
       </div>
     </div>
     <div class="card-body">
@@ -40,14 +41,39 @@ function movieCard(movie) {
   el.querySelector(".card-body").addEventListener("click", () =>
     openMovieModal(movie.id),
   );
-  el.querySelector(".q-fav").addEventListener("click", (e) => {
-    e.stopPropagation();
-    toggleFavorite(movie);
-  });
-  el.querySelector(".q-watch").addEventListener("click", (e) => {
-    e.stopPropagation();
-    addToWatchlist(movie);
-  });
+  el.querySelector(".q-fav").addEventListener("click", async (e) => {
+  e.stopPropagation();
+
+  await toggleFavorite(movie);
+
+  const favButton = el.querySelector(".q-fav");
+  const nowFav = state.favoriteIds.has(movie.id);
+
+  favButton.innerHTML = nowFav
+    ? "<i class='fa-solid fa-video'></i>"
+    : "<i class='fa-solid fa-heart'></i>";
+
+  favButton.title = nowFav
+    ? "Remove from favorites"
+    : "Add to favorites";
+});
+
+el.querySelector(".q-watch").addEventListener("click", async (e) => {
+  e.stopPropagation();
+
+  await addToWatchlist(movie);
+
+  const watchButton = el.querySelector(".q-watch");
+  const nowWatchlisted = state.watchlistIds.has(movie.id);
+
+  watchButton.innerHTML = nowWatchlisted
+    ? "<i class='fa-solid fa-eye'></i>"
+    : "<i class='fa-solid fa-plus'></i>";
+
+  watchButton.title = nowWatchlisted
+    ? "Remove from watchlist"
+    : "Add to watchlist";
+});
   observeCardPoster(el, movie);
   return el;
 }

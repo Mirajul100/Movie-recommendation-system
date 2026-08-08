@@ -10,16 +10,15 @@
   gap: 28px;
   padding: 14px clamp(16px, 4vw, 48px);
   background: linear-gradient(to bottom, rgba(6, 5, 8, 0.95), rgba(6, 5, 8, 0));
+  backdrop-filter: blur(10px);
   transition:
     background 0.35s ease,
     box-shadow 0.35s ease,
     backdrop-filter 0.35s ease;
 }
 #topnav.scrolled {
-  background: rgba(8, 7, 10, 0.85);
   backdrop-filter: blur(14px) saturate(140%);
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
-  border-bottom: 1px solid var(--border);
 }
 .brand {
   font-family: var(--font-display);
@@ -272,4 +271,10 @@
   border: none;
   border-top: 1px solid var(--border);
   margin: 6px 2px;
+}
+
+@media (max-width: 900px) {
+  .search-suggest.open {
+    width: 230px;
+  }
 }

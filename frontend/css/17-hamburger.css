@@ -1,0 +1,85 @@
+/* ================= HAMBURGER MENU ================= */
+
+.hamburger-btn {
+  display: none;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-size: 22px;
+  cursor: pointer;
+  padding: 8px;
+  z-index: 1001;
+}
+
+.hamburger-btn:hover {
+  color: var(--accent);
+}
+
+/* Mobile */
+@media (max-width: 900px) {
+
+  #topnav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    position: fixed;
+  }
+
+  .hamburger-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 0;
+    order: -1;
+  }
+
+  .nav-links {
+    color: var(--text);
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+
+    flex-direction: column;
+    gap: 0;
+
+    padding: 10px;
+    margin: 0;
+
+    background: rgb(255 255 255 / 15%);
+    backdrop-filter: blur(5px);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+
+    z-index: 1000;
+  }
+
+  .nav-links.active {
+    display: flex;
+  }
+
+  .nav-links li {
+    width: 100%;
+  }
+
+  .nav-links li a {
+    display: block;
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 8px;
+  }
+
+  .nav-links li a:hover {
+    background: var(--surface-2);
+  }
+
+  .nav-spacer {
+    display: none;
+  }
+
+  .nav-actions {
+    display: flex;
+  }
+}

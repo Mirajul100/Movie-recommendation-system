@@ -20,6 +20,7 @@ async function openMovieModal(id) {
     ? `background-image:url('${movie.backdrop_url}')`
     : `background:linear-gradient(160deg,${gradFor(movie.genres)[0]},${gradFor(movie.genres)[1]})`;
   const isFav = state.favoriteIds.has(movie.id);
+  const isWatchlisted = state.watchlistIds.has(movie.id);
 
   content.innerHTML = `
     <div class="detail-backdrop" style="${backdropStyle}"></div>
@@ -35,8 +36,8 @@ async function openMovieModal(id) {
       <div class="detail-genres">${(movie.genres || []).map((g) => `<span class="chip">${g}</span>`).join("")}</div>
       <p class="detail-overview">${escapeHtml(movie.overview || "No synopsis available.")}</p>
       <div class="detail-actions">
-        <button class="btn btn-primary" id="dm-fav">${isFav ? "❤ In Favorites" : "♡ Add to Favorites"}</button>
-        <button class="btn btn-ghost" id="dm-watch"><i class="fa-solid fa-plus"></i> Watchlist</button>
+        <button class="btn btn-primary" id="dm-fav">${isFav ? "<i class='fa-solid fa-heart'></i> In Favorites" : "<i class='fa-solid fa-heart'></i> Add to Favorites"}</button>
+        <button class="btn btn-ghost" id="dm-watch">${isWatchlisted ? "<i class='fa-solid fa-eye'></i> In Watchlist" : "<i class='fa-solid fa-plus'></i> Add to Watchlist"}</button>
         <button class="btn btn-ghost" id="dm-share"><i class="fa-solid fa-share"></i> Share</button>
       </div>
 
