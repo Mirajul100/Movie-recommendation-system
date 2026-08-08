@@ -29,7 +29,7 @@ function observeCardPoster(cardEl, movie) {
         }
       }
     },
-    { rootMargin: "200px" },
+    { rootMargin: "336px" },
   );
   io.observe(cardEl);
 }
