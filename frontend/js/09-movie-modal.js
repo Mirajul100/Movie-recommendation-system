@@ -41,6 +41,11 @@ async function openMovieModal(id) {
         <button class="btn btn-ghost" id="dm-share"><i class="fa-solid fa-share"></i> Share</button>
       </div>
 
+      <div class="detail-section-title"><i class="fa-solid fa-clapperboard"></i> Where to Watch</div>
+      <div class="watch-providers" id="dm-watch-providers">
+        <div class="watch-providers-skeleton"></div>
+      </div>
+
       ${
         movie.trailer_key
           ? `
@@ -93,6 +98,10 @@ async function openMovieModal(id) {
 
   const simRow = qs("#dm-similar");
   recs.forEach((m) => simRow.appendChild(movieCard(m)));
+
+  // Loads independently/after the rest of the modal so a slow Watchmode
+  // lookup never blocks showing the trailer, cast, reviews, etc.
+  loadWatchProviders(id, qs("#dm-watch-providers"));
 
   qs("#dm-fav").onclick = async () => {
     await toggleFavorite(movie);

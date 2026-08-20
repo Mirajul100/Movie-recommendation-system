@@ -15,6 +15,7 @@ from sqlalchemy import func
 from backend import auth
 from backend import recommender as rec
 from backend import tmdb
+from backend import watchmode
 from backend import models
 from backend import schemas
 from backend.cache import listing_cache, daily_pick_cache
@@ -40,9 +41,10 @@ Base.metadata.create_all(bind=engine)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     yield
-    # Release the pooled TMDB HTTP connections cleanly on shutdown instead
-    # of leaking sockets when the process exits.
+    # Release the pooled TMDB/Watchmode HTTP connections cleanly on
+    # shutdown instead of leaking sockets when the process exits.
     await tmdb.close_client()
+    await watchmode.close_client()
 
 
 app = FastAPI(
@@ -245,6 +247,19 @@ async def movie_detail(movie_id: int):
 
     enrichment = await tmdb.enrich_by_title(movie["title"])
     return {**movie, **(enrichment or {})}
+
+
+@app.get("/api/watch-providers/{movie_id}")
+async def watch_providers(movie_id: int):
+    """'Where to Watch' -- legal streaming/rent/buy sources for a title via
+    Watchmode, grouped by type with deep links out to each provider. This
+    never serves or proxies video; it only tells the client where the movie
+    is legitimately available and links off-site."""
+    movie = rec.get_movie_by_id(movie_id)
+    if not movie:
+        raise HTTPException(404, "Movie not found")
+
+    return await watchmode.get_watch_providers(movie["title"])
 
 
 @app.get("/api/enrich")

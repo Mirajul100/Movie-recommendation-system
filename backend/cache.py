@@ -96,6 +96,7 @@ class TTLCache:
 
 
 # Shared caches, tuned per data volatility.
-tmdb_cache = TTLCache(default_ttl=6 * 60 * 60)      # poster/backdrop data barely changes: 6h
+tmdb_cache = TTLCache(default_ttl=6 * 60 * 60)       # poster/backdrop data barely changes: 6h
 listing_cache = TTLCache(default_ttl=5 * 60)         # trending/popular/etc: 5min
 daily_pick_cache = TTLCache(default_ttl=60 * 60)     # recomputed once per hour, keyed by date
+watch_mode_cache = TTLCache(default_ttl=12 * 60 * 60)  # streaming-source lineups: 12h

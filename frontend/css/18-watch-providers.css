@@ -1,0 +1,88 @@
+/* ---------------------------- where to watch ---------------------------- */
+
+.watch-providers{
+  margin-top: 4px;
+}
+
+.watch-providers-empty{
+  color: var(--text-faint);
+  font-size: 13px;
+  padding: 6px 0 2px;
+}
+
+.watch-group{
+  margin-bottom: 14px;
+}
+
+.watch-group:last-child{
+  margin-bottom: 0;
+}
+
+.watch-group-label{
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin-bottom: 8px;
+}
+
+.watch-badges{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.watch-badge{
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.watch-badge:hover{
+  background: var(--surface-strong);
+  transform: translateY(-1px);
+}
+
+.watch-badge i{
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.watch-badge .watch-badge-price{
+  color: var(--text-faint);
+  font-weight: 500;
+}
+
+/* Subtle accent per group so "Stream"/"Free" (no extra cost) read
+   differently at a glance from "Rent"/"Buy" (paid). */
+.watch-group[data-type="Stream"] .watch-badge,
+.watch-group[data-type="Free"] .watch-badge{
+  border-color: rgba(46, 204, 113, 0.35);
+}
+
+.watch-group[data-type="Rent"] .watch-badge,
+.watch-group[data-type="Buy"] .watch-badge{
+  border-color: rgba(245, 197, 24, 0.3);
+}
+
+.watch-providers-skeleton{
+  height: 34px;
+  width: 220px;
+  border-radius: 999px;
+  background: var(--surface);
+  animation: watch-pulse 1.3s ease-in-out infinite;
+}
+
+@keyframes watch-pulse{
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
