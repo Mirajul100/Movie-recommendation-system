@@ -65,32 +65,43 @@ async function timeBasedBrowse(kind) {
   return withRuntime; // 'weekend' — popularity already favors crowd-pleasers
 }
 async function renderBrowse(reset = true) {
+  const grid = qs("#browse-grid");
   if (reset) {
     browseState.offset = 0;
-    qs("#browse-grid").innerHTML = "";
+    renderSkeletonCards(grid, 12);
   }
-  const items = await fetchBrowsePage();
-  if (reset) renderGrid(qs("#browse-grid"), items);
-  else items.forEach((m) => qs("#browse-grid").appendChild(movieCard(m)));
-  browseState.offset += browseState.limit;
-  let label = "All Movies";
-  if (browseState.genre) label = browseState.genre + " Movies";
-  if (browseState.mood)
-    label =
-    MOOD_ICONS[browseState.mood] +
-    " " +
-    browseState.mood[0].toUpperCase() +
-    browseState.mood.slice(1) +
-    " Mood";
-  if (browseState.q) label = `Results for "${browseState.q}"`;
-  if (browseState.time)
-    label = {
-      short: "Under 90 Minutes",
-      weekend: "Weekend Movies",
-      long: "Long Epics",
-    }[browseState.time];
-  qs("#browse-title").textContent = label;
-  qs("#browse-sub").textContent = `${items.length}+ titles`;
+  const placeholders = reset ? [] : renderSkeletonCards(grid, 6, true);
+  try {
+    const items = await fetchBrowsePage();
+    if (reset) renderGrid(grid, items);
+    else {
+      placeholders.forEach((card) => card.remove());
+      items.forEach((m) => grid.appendChild(movieCard(m)));
+    }
+    browseState.offset += browseState.limit;
+    let label = "All Movies";
+    if (browseState.genre) label = browseState.genre + " Movies";
+    if (browseState.mood)
+      label =
+        MOOD_ICONS[browseState.mood] +
+        " " +
+        browseState.mood[0].toUpperCase() +
+        browseState.mood.slice(1) +
+        " Mood";
+    if (browseState.q) label = `Results for "${browseState.q}"`;
+    if (browseState.time)
+      label = {
+        short: "Under 90 Minutes",
+        weekend: "Weekend Movies",
+        long: "Long Epics",
+      }[browseState.time];
+    qs("#browse-title").textContent = label;
+    qs("#browse-sub").textContent = `${items.length}+ titles`;
+  } catch (e) {
+    placeholders.forEach((card) => card.remove());
+    if (reset) grid.replaceChildren();
+    throw e;
+  }
 }
 qs("#browse-load-more").onclick = () => renderBrowse(false);
 qs("#f-genre").addEventListener("change", (e) => {

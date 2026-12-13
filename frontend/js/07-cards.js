@@ -75,9 +75,58 @@ el.querySelector(".q-watch").addEventListener("click", async (e) => {
   return el;
 }
 /* ---------------------------- row rendering ------------------------------ */
+function renderSkeletonCards(container, count = 6, append = false) {
+  const cards = Array.from({ length: count }, () => {
+    const card = document.createElement("div");
+    card.className = "skeleton-card";
+    card.setAttribute("aria-hidden", "true");
+    card.innerHTML = `
+      <div class="skeleton skeleton-poster"></div>
+      <div class="skeleton-copy">
+        <div class="skeleton skeleton-line"></div>
+        <div class="skeleton skeleton-line short"></div>
+      </div>`;
+    return card;
+  });
+  if (!append) container.replaceChildren();
+  container.append(...cards);
+  return cards;
+}
+function renderSkeletonTiles(container, count = 8) {
+  container.innerHTML = Array.from(
+    { length: count },
+    () => `
+      <div class="tile skeleton-tile" aria-hidden="true">
+        <div class="skeleton skeleton-line"></div>
+        <div class="skeleton skeleton-line short"></div>
+      </div>`,
+  ).join("");
+}
+function renderSkeletonRow(container, { title, sub, count = 6 }) {
+  const tpl = qs("#tpl-row").content.cloneNode(true);
+  const section = tpl.querySelector(".section");
+  const heading = tpl.querySelector(".section-title");
+  const subtitle = tpl.querySelector(".section-sub");
+  const seeAll = tpl.querySelector(".see-all");
+  const row = tpl.querySelector(".row-scroll");
+
+  if (title) {
+    heading.innerHTML = title;
+    subtitle.textContent = sub || "";
+  } else {
+    heading.classList.add("skeleton", "skeleton-heading");
+    subtitle.classList.add("skeleton", "skeleton-subheading");
+  }
+  seeAll.remove();
+  row.setAttribute("aria-hidden", "true");
+  renderSkeletonCards(row, count);
+  container.appendChild(tpl);
+  return section;
+}
 function renderRow(container, { title, sub, items, seeAllHref }) {
   // Clone the row template
   const tpl = qs("#tpl-row").content.cloneNode(true);
+  const section = tpl.querySelector(".section");
 
   // Render HTML (so Font Awesome icons work)
   tpl.querySelector(".section-title").innerHTML = title;
@@ -101,6 +150,7 @@ function renderRow(container, { title, sub, items, seeAllHref }) {
 
   // Add the row to the page
   container.appendChild(tpl);
+  return section;
 }
 function renderGrid(container, items) {
   container.innerHTML = "";

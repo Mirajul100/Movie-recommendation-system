@@ -1,24 +1,30 @@
 /* ---------------------------- genre / mood / time tiles ---------------------- */
 async function loadGenreTiles() {
-  state.genres = await api("/api/genres");
-  const html = () =>
-    state.genres
-      .map(
-        (g) => `
+  const containers = [qs("#genre-tiles"), qs("#genres-index-tiles")];
+  containers.forEach((container) => renderSkeletonTiles(container, 8));
+  try {
+    state.genres = await api("/api/genres");
+    const html = () =>
+      state.genres
+        .map(
+          (g) => `
     <a class="tile" href="#/browse?genre=${encodeURIComponent(g)}">
       <div class="tile-name">${g}</div><div class="tile-sub">Explore →</div>
     </a>`,
-      )
-      .join("");
-  qs("#genre-tiles").innerHTML = html();
-  qs("#genres-index-tiles").innerHTML = html();
-  const genreSelect = qs("#f-genre");
-  state.genres.forEach((g) =>
-    genreSelect.insertAdjacentHTML(
-      "beforeend",
-      `<option value="${g}">${g}</option>`,
-    ),
-  );
+        )
+        .join("");
+    containers.forEach((container) => (container.innerHTML = html()));
+    const genreSelect = qs("#f-genre");
+    state.genres.forEach((g) =>
+      genreSelect.insertAdjacentHTML(
+        "beforeend",
+        `<option value="${g}">${g}</option>`,
+      ),
+    );
+  } catch (e) {
+    containers.forEach((container) => container.replaceChildren());
+    throw e;
+  }
 }
 function loadMoodTiles() {
   const html = Object.entries(MOOD_ICONS)

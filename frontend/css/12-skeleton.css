@@ -9,6 +9,121 @@
   background-size: 400% 100%;
   animation: shimmer 1.4s infinite;
 }
+.skeleton-card {
+  flex: 0 0 168px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+}
+.grid .skeleton-card {
+  flex-basis: auto;
+}
+.skeleton-poster {
+  aspect-ratio: 2 / 3;
+}
+.skeleton-copy {
+  padding: 9px 10px 11px;
+}
+.skeleton-line {
+  display: block;
+  width: 82%;
+  height: 10px;
+  margin: 3px 0 8px;
+  border-radius: 5px;
+}
+.skeleton-line.short {
+  width: 54%;
+}
+.skeleton-heading {
+  display: block;
+  width: 190px;
+  height: 26px;
+  border-radius: 5px;
+}
+.skeleton-subheading {
+  display: block;
+  width: 150px;
+  height: 12px;
+  margin-top: 6px;
+  border-radius: 5px;
+}
+.skeleton-tile {
+  justify-content: center;
+  gap: 8px;
+  background: var(--bg-elevated);
+}
+.skeleton-tile .skeleton-line {
+  margin: 0;
+}
+.card,
+.tile {
+  animation: content-appear 220ms ease-out;
+}
+#hero-bg {
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+#hero.is-loaded #hero-bg {
+  opacity: 1;
+}
+#hero.is-loading .hero-title {
+  font-size: 0;
+  height: clamp(42px, 7vw, 88px);
+}
+#hero.is-loading .hero-title::after {
+  content: "";
+  display: block;
+  width: min(560px, 75vw);
+  height: 100%;
+  border-radius: 8px;
+}
+#hero.is-loading .hero-meta {
+  width: 170px;
+  height: 24px;
+}
+#hero.is-loading .hero-meta::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 5px;
+}
+#hero.is-loading .hero-overview {
+  width: min(580px, 80vw);
+  height: 74px;
+  font-size: 0;
+}
+#hero.is-loading .hero-overview::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 5px;
+}
+#hero.is-loading .hero-actions {
+  visibility: hidden;
+}
+#hero.is-loading .hero-title::after,
+#hero.is-loading .hero-meta::before,
+#hero.is-loading .hero-overview::before {
+  background: linear-gradient(
+    90deg,
+    var(--surface) 25%,
+    var(--surface-strong) 37%,
+    var(--surface) 63%
+  );
+  background-size: 400% 100%;
+  animation: shimmer 1.4s infinite;
+}
+@keyframes content-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 @keyframes shimmer {
   0% {
     background-position: 100% 0;

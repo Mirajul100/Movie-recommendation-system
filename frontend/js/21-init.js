@@ -7,6 +7,7 @@
   loadTimeTiles();
   loadCollectionsTiles();
   loadHero();
-  loadHomeRows().then(loadPersonalRows);
+  loadHomeRows();
+  loadPersonalRows();
   router();
 })();
