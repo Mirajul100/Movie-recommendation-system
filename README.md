@@ -64,13 +64,13 @@ So here's exactly how each feature is sourced:
 | Mood-based rows | genre mapping onto your dataset (Comedy→Happy, Drama→Sad, etc.) |
 | Posters, backdrops, runtime, release year, cast, director, trailer | **live TMDB lookups**, server-side, cached, using the key in your `.env` |
 | Movie Match / Friend Match | built on the same TF-IDF similarity + rating/popularity blend |
-| Streaming platform availability, Box Office ranking, IMDb Top 250, awards data | **not implemented** — no data source was provided for these (TMDB's free tier doesn't reliably cover them either); I flagged instead of faking it |
+| Streaming platform availability | Live, server-side Watchmode lookups, cached; requires a Watchmode API key |
+| Box Office ranking, IMDb Top 250, real award data | **not implemented** — no data source was provided for these (TMDB's free tier doesn't reliably cover them either); I flagged instead of faking it |
 
 ## Features removed or simplified (and why)
 
-- **Streaming availability / Box Office / IMDb Top 250 / real award data** —
-  removed. No dataset or free API was available; I didn't want to fabricate
-  numbers.
+- **Box Office / IMDb Top 250 / real award data** — not implemented. No
+  reliable data source was available; I didn't want to fabricate numbers.
 - **"Under 90 minutes" / "Long movies"** — since there's no runtime in your
   data, this filters a popular candidate pool by live TMDB runtime rather
   than the full 45k catalog. It's honestly a heuristic, not exhaustive.
@@ -100,3 +100,6 @@ So here's exactly how each feature is sourced:
   directly instead of relying on the trained model.
 - Wire up real streaming-availability data via JustWatch's API if you have
   a key for it.
+
+## Project Diagram
+![alt text](image/diagram.png)
