@@ -1,6 +1,7 @@
 import os
 from datetime import datetime, timedelta
 
+from dotenv import load_dotenv
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
@@ -10,8 +11,21 @@ from sqlalchemy.orm import Session
 from backend.database import get_db
 from . import models
 
-# In production, set MOVIBD_SECRET_KEY as a real environment variable.
-SECRET_KEY = os.environ.get("MOVIBD_SECRET_KEY", "dev-secret-change-me-in-production")
+load_dotenv()
+
+SECRET_KEY = (
+    os.getenv("MOVIEBD_SECRET_KEY")
+    or os.getenv("MOVIBD_SECRET_KEY")
+    or os.getenv("MOVIEFLIX_SECRET_KEY")
+)
+if (
+    not SECRET_KEY
+    or len(SECRET_KEY.encode("utf-8")) < 32
+    or SECRET_KEY == "dev-secret-change-me-in-production"
+):
+    raise RuntimeError(
+        "Set MOVIEBD_SECRET_KEY to a random value of at least 32 bytes."
+    )
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 1 week
 
@@ -19,13 +33,18 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login", auto_error=Fals
 
 
 def hash_password(password: str) -> str:
-    # bcrypt has a hard 72-byte input limit; truncate defensively.
-    return bcrypt.hashpw(password.encode("utf-8")[:72], bcrypt.gensalt()).decode("utf-8")
+    encoded = password.encode("utf-8")
+    if len(encoded) > 72:
+        raise ValueError("Password must not exceed 72 UTF-8 bytes.")
+    return bcrypt.hashpw(encoded, bcrypt.gensalt()).decode("utf-8")
 
 
 def verify_password(plain: str, hashed: str) -> bool:
+    encoded = plain.encode("utf-8")
+    if len(encoded) > 72:
+        return False
     try:
-        return bcrypt.checkpw(plain.encode("utf-8")[:72], hashed.encode("utf-8"))
+        return bcrypt.checkpw(encoded, hashed.encode("utf-8"))
     except ValueError:
         return False
 

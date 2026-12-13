@@ -28,6 +28,6 @@ async function addToWatchlist(movie) {
       body: { movie_id: movie.id, movie_title: movie.title },
     });
     state.watchlistIds.add(movie.id);
-    toast("Added to watchlist 🍿");
+    toast("Added to watchlist");
   }
 }

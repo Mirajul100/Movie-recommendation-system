@@ -4,7 +4,7 @@ function matchRingSVG(pct) {
     c = 2 * Math.PI * r;
   const offset = c - (c * pct) / 100;
   const color =
-    pct > 75 ? "var(--green)" : pct > 45 ? "var(--gold)" : "var(--text-faint)";
+    pct > 75 ? "var(--success)" : pct > 45 ? "var(--warning)" : "var(--text-faint)";
   return `<svg viewBox="0 0 34 34" class="match-ring">
     <circle cx="17" cy="17" r="${r}" fill="rgba(0,0,0,0.55)" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>
     <circle cx="17" cy="17" r="${r}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round"
@@ -15,9 +15,6 @@ function matchRingSVG(pct) {
 function movieCard(movie) {
   const el = document.createElement("div");
   el.className = "card";
-  const [ga, gb] = gradFor(movie.genres);
-  el.style.setProperty("--grad-a", ga);
-  el.style.setProperty("--grad-b", gb);
   const isFav = state.favoriteIds.has(movie.id);
   const isWatchlisted = state.watchlistIds.has(movie.id);
   el.innerHTML = `

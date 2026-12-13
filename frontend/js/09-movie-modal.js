@@ -18,7 +18,7 @@ async function openMovieModal(id) {
 
   const backdropStyle = movie.backdrop_url
     ? `background-image:url('${movie.backdrop_url}')`
-    : `background:linear-gradient(160deg,${gradFor(movie.genres)[0]},${gradFor(movie.genres)[1]})`;
+    : "background:var(--surface-strong)";
   const isFav = state.favoriteIds.has(movie.id);
   const isWatchlisted = state.watchlistIds.has(movie.id);
 

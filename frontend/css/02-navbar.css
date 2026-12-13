@@ -24,7 +24,7 @@
   font-family: var(--font-display);
   font-size: 28px;
   letter-spacing: 1px;
-  color: var(--red);
+  color: var(--primary);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -53,7 +53,7 @@
 .nav-links a:hover,
 .nav-links a.active {
   color: var(--text);
-  border-color: var(--red);
+  border-color: var(--primary);
 }
 .nav-spacer {
   flex: 1;
@@ -193,17 +193,13 @@
   transform: scale(0.97);
 }
 .btn-primary {
-  background: var(--red);
-  color: #fff;
+  background: var(--primary);
+  color: var(--primary-on-fill);
 }
 .btn-ghost {
   background: transparent;
   border: 1px solid rgb(225 28 28 / 32%);
-  color: var(--black);
-}
-.btn-violet {
-  background: linear-gradient(135deg, var(--violet), var(--violet-dim));
-  color: #fff;
+  color: var(--text);
 }
 .btn-sm {
   padding: 6px 14px;
@@ -217,14 +213,14 @@
   width: 34px;
   height: 34px;
   border-radius: 8px;
-  background: linear-gradient(135deg, var(--red), #7a0509);
+  background: var(--primary);
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
   font-size: 13px;
   border: none;
-  color: #fff;
+  color: var(--primary-on-fill);
 }
 .dropdown {
   position: absolute;

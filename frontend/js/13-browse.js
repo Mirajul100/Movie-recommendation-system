@@ -26,7 +26,12 @@ async function fetchBrowsePage() {
   } else if (browseState.time) {
     items = await timeBasedBrowse(browseState.time);
   } else {
-    const endpoint = browseState.sort === "rating" ? "top-rated" : "trending";
+    const endpoint =
+      browseState.sort === "rating"
+        ? "top-rated"
+        : browseState.sort === "release_date"
+          ? "new-releases"
+          : "trending";
     items = await api(
       `/api/${endpoint}?limit=${browseState.limit}&offset=${browseState.offset}`,
     );
@@ -37,6 +42,8 @@ async function fetchBrowsePage() {
     items = [...items].sort((a, b) => a.title.localeCompare(b.title));
   if (browseState.sort === "rating" && browseState.genre)
     items = [...items].sort((a, b) => b.vote_average - a.vote_average);
+  if (browseState.q || browseState.time)
+    items = items.slice(browseState.offset, browseState.offset + browseState.limit);
   return items;
 }
 async function timeBasedBrowse(kind) {
@@ -82,7 +89,7 @@ async function renderBrowse(reset = true) {
       weekend: "Weekend Movies",
       long: "Long Epics",
     }[browseState.time];
-  qs("#browse-title").innerHTML.textContent = label;
+  qs("#browse-title").textContent = label;
   qs("#browse-sub").textContent = `${items.length}+ titles`;
 }
 qs("#browse-load-more").onclick = () => renderBrowse(false);

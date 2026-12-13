@@ -6,7 +6,7 @@
   align-items: flex-end;
   padding: 0 0 72px 0;
   overflow: hidden;
-  background: #000;
+  background: var(--bg);
 }
 #hero-bg {
   position: absolute;
@@ -48,7 +48,7 @@
   font-size: 12px;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--accent);
   margin-bottom: 14px;
 }
 .hero-title {
@@ -74,8 +74,8 @@
   gap: 5px;
   font-family: var(--font-mono);
   font-weight: 600;
-  color: var(--gold);
-  border: 1px solid rgba(245, 197, 24, 0.4);
+  color: var(--accent);
+  border: 1px solid var(--border);
   padding: 2px 9px;
   border-radius: 6px;
   font-size: 13px;

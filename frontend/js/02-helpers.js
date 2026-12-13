@@ -21,10 +21,6 @@ function toast(msg) {
   qs("#toast-stack").appendChild(el);
   setTimeout(() => el.remove(), 3200);
 }
-function gradFor(genres) {
-  const g = (genres && genres[0]) || "_default";
-  return GENRE_GRADIENTS[g] || GENRE_GRADIENTS._default;
-}
 async function api(path, { method = "GET", body, auth = false } = {}) {
   const headers = { "Content-Type": "application/json" };
   if (auth && state.token) headers["Authorization"] = "Bearer " + state.token;

@@ -27,10 +27,10 @@
       <div class="search-wrap">
         <span class="search-icon"><i class="fa-sharp fa-solid fa-magnifying-glass"></i></span>
         <input
-          id="search-input"
-          type="text"
-          placeholder="Titles, actors, genres…"
-          autocomplete="off"
+        id="search-input"
+        type="text"
+        placeholder="Search movies"
+        autocomplete="off"
         />
         <div class="search-suggest" id="search-suggest"></div>
       </div>
@@ -51,7 +51,9 @@
         <section id="hero">
           <div id="hero-bg"></div>
           <div class="hero-content">
-            <div class="hero-eyebrow" id="hero-badge">✦ Featured</div>
+            <div class="hero-eyebrow" id="hero-badge">
+              <i class="fa-solid fa-film" aria-hidden="true"></i> Featured
+            </div>
             <h1 class="hero-title" id="hero-title">Loading…</h1>
             <div class="hero-meta" id="hero-meta"></div>
             <p class="hero-overview" id="hero-overview"></p>
@@ -61,9 +63,6 @@
               </button>
               <button class="btn btn-ghost" id="hero-watchlist">
                 <i class="fa-solid fa-plus"></i> My List
-              </button>
-              <button class="btn btn-violet" id="hero-similar">
-                <i class="fa-solid fa-magic"></i> AI Similar
               </button>
             </div>
           </div>
@@ -133,51 +132,39 @@
             <button
               class="tile"
               id="tool-compare"
-              style="
-                --grad-a: #2a1f3d;
-                background: linear-gradient(160deg, #2a1f3d, #160f22);
-                text-align: left;
-              "
             >
-              <div class="tile-emoji"><i class="fa-solid fa-film"></i></div>
+              <div class="tile-icon"><i class="fa-solid fa-film"></i></div>
               <div class="tile-name">Movie Match</div>
               <div class="tile-sub">Compare two movies</div>
             </button>
             <button
               class="tile"
               id="tool-friend"
-              style="
-                text-align: left;
-                background: linear-gradient(160deg, #1f2f3d, #0f1a22);
-              "
             >
-              <div class="tile-emoji"><i class="fa-solid fa-user-group"></i></div>
+              <div class="tile-icon"><i class="fa-solid fa-user-group"></i></div>
               <div class="tile-name">Friend Match</div>
               <div class="tile-sub">What you'll both enjoy</div>
             </button>
             <button
               class="tile"
               id="tool-daily"
-              style="
-                text-align: left;
-                background: linear-gradient(160deg, #3d2f1f, #221a0f);
-              "
             >
-              <div class="tile-emoji"><i class="fa-regular fa-calendar"></i></div>
+              <div class="tile-icon"><i class="fa-regular fa-calendar"></i></div>
               <div class="tile-name">Daily Pick</div>
               <div class="tile-sub">One new pick, every day</div>
             </button>
             <button
               class="tile"
               id="tool-surprise2"
-              style="
-                text-align: left;
-                background: linear-gradient(160deg, #3d1f2c, #220f18);
-              "
             >
-              <div class="tile-emoji" , style="color: #dec887;"><i class="fa-solid fa-dice"></i></div>
+              <div class="tile-icon"><i class="fa-solid fa-dice"></i></div>
               <div class="tile-name">Surprise Me</div>
               <div class="tile-sub">Random roll of the dice</div>
+            </button>
+            <button class="tile" id="hero-similar">
+              <div class="tile-icon"><i class="fa-solid fa-clone"></i></div>
+              <div class="tile-name">Similar Movies</div>
+              <div class="tile-sub">Find titles like the featured movie</div>
             </button>
           </div>
         </section>
@@ -185,7 +172,7 @@
 
       <!-- ================= GENRE BROWSE VIEW ================= -->
       <section id="view-browse" class="hide">
-        <div style="height: 90px"></div>
+        <div class="view-spacer"></div>
         <div class="section-head container">
           <div>
             <div class="section-title" id="browse-title">Browse</div>
@@ -194,31 +181,31 @@
         </div>
         <div class="filters-bar container">
           <span class="filters-label">Filter</span>
-          <select id="f-genre" , style="color: #673AB7;">
+          <select id="f-genre">
             <option value="">Any genre</option>
           </select>
-          <select id="f-sort" , style="color: #673AB7;">
-            <option value="popularity" , style="color: #673AB7;">Sort: Popularity</option>
-            <option value="rating" , style="color: #673AB7;">Sort: Rating</option>
-            <option value="alpha" , style="color: #673AB7;">Sort: Alphabetical</option>
+          <select id="f-sort">
+            <option value="popularity">Sort: Popularity</option>
+            <option value="rating">Sort: Rating</option>
+            <option value="alpha">Sort: Alphabetical</option>
           </select>
-          <select id="f-rating" , style="color: #673AB7;">
-            <option value="0" , style="color: #673AB7;">Any rating</option>
-            <option value="9" , style="color: #673AB7;">9+</option>
-            <option value="8" , style="color: #673AB7;">8+</option>
-            <option value="7" , style="color: #673AB7;">7+</option>
-            <option value="6" , style="color: #673AB7;">6+</option>
+          <select id="f-rating">
+            <option value="0">Any rating</option>
+            <option value="9">9+</option>
+            <option value="8">8+</option>
+            <option value="7">7+</option>
+            <option value="6">6+</option>
           </select>
         </div>
         <div class="grid" id="browse-grid"></div>
-        <div style="text-align: center; padding: 30px">
+        <div class="browse-more">
           <button class="btn btn-ghost" id="browse-load-more">Load more</button>
         </div>
       </section>
 
       <!-- ================= GENRES INDEX VIEW ================= -->
       <section id="view-genres" class="hide">
-        <div style="height: 90px"></div>
+        <div class="view-spacer"></div>
         <div class="section-head container">
           <div class="section-title">All Genres</div>
         </div>
@@ -227,7 +214,7 @@
 
       <!-- ================= MOODS INDEX VIEW ================= -->
       <section id="view-moods" class="hide">
-        <div style="height: 90px"></div>
+        <div class="view-spacer"></div>
         <div class="section-head container">
           <div class="section-title">Pick a Mood</div>
         </div>
@@ -236,7 +223,7 @@
 
       <!-- ================= COLLECTIONS VIEW ================= -->
       <section id="view-collections" class="hide">
-        <div style="height: 90px"></div>
+        <div class="view-spacer"></div>
         <div class="section-head container">
           <div>
             <div class="section-title">Collections</div>
@@ -248,22 +235,22 @@
 
       <!-- ================= MY LIST VIEW ================= -->
       <section id="view-mylist" class="hide">
-        <div style="height: 90px"></div>
+        <div class="view-spacer"></div>
         <div class="section-head container">
           <div class="section-title">My List</div>
         </div>
-        <div class="section-sub container" style="margin-bottom: 14px">
+        <div class="section-sub container list-subhead">
           Favorites
         </div>
         <div class="grid" id="mylist-favorites"></div>
-        <div class="section-sub container" style="margin: 30px 0 14px">
+        <div class="section-sub container list-subhead list-subhead-spaced">
           Watchlist
         </div>
         <div class="grid" id="mylist-watchlist"></div>
       </section>
 
       <!-- ================= ADMIN VIEW ================= -->
-      <div id="admin-view" class="hide"></div>
+      <div id="view-admin" class="hide"></div>
     </main>
 
     <!-- ================= MOVIE DETAIL MODAL ================= -->
@@ -385,15 +372,14 @@
    
 
 <button id="chat-fab" aria-label="Open MovieBD AI chat">
-  <i class="fa-brands fa-empire fa-beat-fade"></i>
-  <span class="ping"></span>
+  <i class="fa-solid fa-comment-dots" aria-hidden="true"></i>
 </button>
 
 <div id="chat-panel">
   <div class="sprockets"></div>
   <div class="chat-head">
     <span class="dot"></span> MovieBD AI
-    <small>mood → movie, instantly</small>
+    <small>Find a film for your mood</small>
   </div>
   <div class="chat-body" id="chat-body"></div>
   <div class="chat-input-row">
@@ -424,7 +410,7 @@
           </div>
         </div>
         <div class="container" style="padding: 0">
-          © MovieFlix. Built for demo purposes — not affiliated with Netflix.
+          © MovieBD. Discover what to watch next.
         </div>
       </div>
     </footer>

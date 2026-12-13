@@ -12,7 +12,7 @@ Movie-Recomendation-System/
 └── frontend/            Plain HTML/CSS/JS (no build step)
     ├── index.html
     ├── css/style.css     dark cinematic theme
-    └── js/app.js         SPA router, rendering, API calls
+    └── js/               ordered SPA modules, router, rendering, API calls
 ├── main.py          all routes
 
 The backend serves the frontend directly, so **one process runs the whole
@@ -20,14 +20,32 @@ site**.
 
 ## Running it
 
+Before starting, add `MOVIEBD_SECRET_KEY` to the ignored `.env` file. Generate
+a value with `python -c "import secrets; print(secrets.token_urlsafe(32))"`.
+Keep the same value between restarts; changing it invalidates existing login
+tokens. The app will refuse to start if the key is missing or shorter than
+32 bytes, or if it uses the old public development key.
+
 ```bash
 pip install -r requirements.txt
-export TMDB_API=   # from your _env file
-uvicorn main:app --host 0.0.0.0 --port 8000
+uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
 Open `http://localhost:8000`. API docs (auto-generated) are at
 `http://localhost:8000/docs`.
+
+On Windows PowerShell, if Uvicorn reports `[WinError 10013]` while binding
+to port 8000, first try another local-only port:
+
+```powershell
+python -m uvicorn main:app --host 127.0.0.1 --port 8001
+```
+
+If that works, port 8000 is likely already in use or reserved by Windows.
+Use `Get-NetTCPConnection -LocalPort 8000 -State Listen` to check for a
+listener. Do not stop a process you don't recognize. Binding to `127.0.0.1`
+keeps this development server accessible only from your own computer; use
+`0.0.0.0` only when you intentionally need access from other devices.
 
 The first account you sign up with becomes an admin automatically (visible
 under the profile menu → Admin Dashboard).
@@ -44,7 +62,7 @@ So here's exactly how each feature is sourced:
 | Search, genre browse, Trending/Top Rated/Popular/Hidden Gems/Award-Worthy/Family | your local dataset, ranked with `vote_average`/`popularity` |
 | "Similar movies", "Because you liked X", chatbot's "like Deadpool" | **your TF-IDF cosine-similarity model** — this is the real recommender |
 | Mood-based rows | genre mapping onto your dataset (Comedy→Happy, Drama→Sad, etc.) |
-| Posters, backdrops, runtime, release year, cast, director, trailer | **live TMDB lookups**, server-side, cached, using the key in your `_env` |
+| Posters, backdrops, runtime, release year, cast, director, trailer | **live TMDB lookups**, server-side, cached, using the key in your `.env` |
 | Movie Match / Friend Match | built on the same TF-IDF similarity + rating/popularity blend |
 | Streaming platform availability, Box Office ranking, IMDb Top 250, awards data | **not implemented** — no data source was provided for these (TMDB's free tier doesn't reliably cover them either); I flagged instead of faking it |
 
@@ -69,8 +87,8 @@ So here's exactly how each feature is sourced:
   TMDB's rate limits.
 - The dataset appears to top out around 2017, so very recent releases
   won't be in it.
-- `SECRET_KEY` for JWTs defaults to a dev value — set
-  `MOVIEFLIX_SECRET_KEY` as a real env var before deploying.
+- JWT signing requires a strong `MOVIEBD_SECRET_KEY`; never use a public or
+  committed key in a deployed environment.
 - SQLite is fine for a demo; swap `database.py` for Postgres before any
   real traffic.
 

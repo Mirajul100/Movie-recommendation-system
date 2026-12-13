@@ -22,8 +22,22 @@ class TTLCache:
     def __init__(self, default_ttl: float = 300.0, max_entries: int = 5000):
         self._store: Dict[Hashable, Tuple[float, Any]] = {}
         self._locks: Dict[Hashable, asyncio.Lock] = {}
+        self._lock_users: Dict[Hashable, int] = {}
         self._default_ttl = default_ttl
         self._max_entries = max_entries
+
+    def _acquire_key_lock(self, key: Hashable) -> asyncio.Lock:
+        lock = self._locks.setdefault(key, asyncio.Lock())
+        self._lock_users[key] = self._lock_users.get(key, 0) + 1
+        return lock
+
+    def _release_key_lock(self, key: Hashable) -> None:
+        users = self._lock_users[key] - 1
+        if users:
+            self._lock_users[key] = users
+        else:
+            self._lock_users.pop(key, None)
+            self._locks.pop(key, None)
 
     def _evict_if_full(self) -> None:
         if len(self._store) <= self._max_entries:
@@ -60,16 +74,18 @@ class TTLCache:
         if cached is not None:
             return cached
 
-        lock = self._locks.setdefault(key, asyncio.Lock())
-        async with lock:
-            # Re-check: another coroutine may have populated it while we waited.
-            cached = self.get_sync(key)
-            if cached is not None:
-                return cached
-            value = await factory()
-            self.set_sync(key, value, ttl)
-            self._locks.pop(key, None)
-            return value
+        lock = self._acquire_key_lock(key)
+        try:
+            async with lock:
+                # Re-check: another coroutine may have populated it while we waited.
+                cached = self.get_sync(key)
+                if cached is not None:
+                    return cached
+                value = await factory()
+                self.set_sync(key, value, ttl)
+                return value
+        finally:
+            self._release_key_lock(key)
 
     async def get_or_set_variable_ttl(
         self,
@@ -84,15 +100,17 @@ class TTLCache:
         if cached is not None:
             return cached
 
-        lock = self._locks.setdefault(key, asyncio.Lock())
-        async with lock:
-            cached = self.get_sync(key)
-            if cached is not None:
-                return cached
-            value, ttl = await factory()
-            self.set_sync(key, value, ttl)
-            self._locks.pop(key, None)
-            return value
+        lock = self._acquire_key_lock(key)
+        try:
+            async with lock:
+                cached = self.get_sync(key)
+                if cached is not None:
+                    return cached
+                value, ttl = await factory()
+                self.set_sync(key, value, ttl)
+                return value
+        finally:
+            self._release_key_lock(key)
 
 
 # Shared caches, tuned per data volatility.

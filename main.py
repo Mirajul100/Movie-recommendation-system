@@ -142,7 +142,8 @@ def me(user: models.User = Depends(auth.get_current_user)):
 # Discovery / browse endpoints
 # ---------------------------------------------------------------------------
 @app.get("/api/search")
-async def search(q: str, limit: int = Query(8, ge=1, le=40)):
+async def search(q: str = Query(..., min_length=1, max_length=200),
+                 limit: int = Query(8, ge=1, le=40)):
     movies = rec.search_titles(q, limit)
     return await enrich_movies_concurrently(movies)
 
@@ -156,14 +157,16 @@ async def genres():
 
 
 @app.get("/api/genre/{genre}")
-async def genre_movies(genre: str, limit: int = Query(24, ge=1, le=100), offset: int = 0):
+async def genre_movies(genre: str, limit: int = Query(24, ge=1, le=100),
+                       offset: int = Query(0, ge=0)):
     async def factory():
         return rec.search_by_genre(genre, limit=limit, offset=offset)
 
     return await listing_cache.get_or_set(("genre", genre, limit, offset), factory)
 
 @app.get("/api/new-releases")
-async def new_releases(limit: int = Query(24, ge=1, le=100), offset: int = 0):
+async def new_releases(limit: int = Query(24, ge=1, le=100),
+                       offset: int = Query(0, ge=0)):
     async def factory():
         titles = await tmdb.get_now_playing_titles(pages=2)
         return rec.new_releases_from_titles(titles, limit=limit, offset=offset)
@@ -176,7 +179,8 @@ async def new_releases(limit: int = Query(24, ge=1, le=100), offset: int = 0):
     )
 
 @app.get("/api/trending")
-async def trending(limit: int = Query(24, ge=1, le=100), offset: int = 0):
+async def trending(limit: int = Query(24, ge=1, le=100),
+                   offset: int = Query(0, ge=0)):
     async def factory():
         return rec.trending(limit=limit, offset=offset)
 
@@ -184,7 +188,8 @@ async def trending(limit: int = Query(24, ge=1, le=100), offset: int = 0):
 
 
 @app.get("/api/top-rated")
-async def top_rated(limit: int = Query(24, ge=1, le=100), offset: int = 0):
+async def top_rated(limit: int = Query(24, ge=1, le=100),
+                    offset: int = Query(0, ge=0)):
     async def factory():
         return rec.top_rated(limit=limit, offset=offset)
 
@@ -192,7 +197,8 @@ async def top_rated(limit: int = Query(24, ge=1, le=100), offset: int = 0):
 
 
 @app.get("/api/popular")
-async def popular(limit: int = Query(24, ge=1, le=100), offset: int = 0):
+async def popular(limit: int = Query(24, ge=1, le=100),
+                  offset: int = Query(0, ge=0)):
     async def factory():
         return rec.popular(limit=limit, offset=offset)
 
@@ -200,7 +206,8 @@ async def popular(limit: int = Query(24, ge=1, le=100), offset: int = 0):
 
 
 @app.get("/api/hidden-gems")
-async def hidden_gems(limit: int = Query(24, ge=1, le=100), offset: int = 0):
+async def hidden_gems(limit: int = Query(24, ge=1, le=100),
+                      offset: int = Query(0, ge=0)):
     async def factory():
         return rec.hidden_gems(limit=limit, offset=offset)
 
@@ -208,7 +215,8 @@ async def hidden_gems(limit: int = Query(24, ge=1, le=100), offset: int = 0):
 
 
 @app.get("/api/award-winners")
-async def award_winners(limit: int = Query(24, ge=1, le=100), offset: int = 0):
+async def award_winners(limit: int = Query(24, ge=1, le=100),
+                        offset: int = Query(0, ge=0)):
     async def factory():
         return rec.award_winners(limit=limit, offset=offset)
 
@@ -216,7 +224,8 @@ async def award_winners(limit: int = Query(24, ge=1, le=100), offset: int = 0):
 
 
 @app.get("/api/family-friendly")
-async def family_friendly(limit: int = Query(24, ge=1, le=100), offset: int = 0):
+async def family_friendly(limit: int = Query(24, ge=1, le=100),
+                          offset: int = Query(0, ge=0)):
     async def factory():
         return rec.family_friendly(limit=limit, offset=offset)
 
@@ -224,7 +233,8 @@ async def family_friendly(limit: int = Query(24, ge=1, le=100), offset: int = 0)
 
 
 @app.get("/api/mood/{mood}")
-async def mood(mood: str, limit: int = Query(24, ge=1, le=100), offset: int = 0):
+async def mood(mood: str, limit: int = Query(24, ge=1, le=100),
+               offset: int = Query(0, ge=0)):
     async def factory():
         return rec.by_mood(mood, limit=limit, offset=offset)
 
@@ -384,7 +394,8 @@ def log_history(payload: schemas.HistoryCreate, user: models.User = Depends(auth
 
 
 @app.get("/api/history/recent")
-def recent_history(limit: int = 12, user: models.User = Depends(auth.get_current_user),
+def recent_history(limit: int = Query(12, ge=1, le=100),
+                    user: models.User = Depends(auth.get_current_user),
                     db: Session = Depends(get_db)):
     return (db.query(models.WatchHistory).filter_by(user_id=user.id)
             .order_by(models.WatchHistory.viewed_at.desc()).limit(limit).all())
@@ -465,13 +476,15 @@ def add_review(payload: schemas.ReviewCreate, user: models.User = Depends(auth.g
 
 
 @app.get("/api/reviews/{movie_id}")
-def get_reviews(movie_id: int, db: Session = Depends(get_db)):
+def get_reviews(movie_id: int, limit: int = Query(50, ge=1, le=100),
+                db: Session = Depends(get_db)):
     # Single joined query instead of one extra SELECT per review (N+1 fix).
     rows = (
         db.query(models.Review, models.User.username)
         .outerjoin(models.User, models.User.id == models.Review.user_id)
         .filter(models.Review.movie_id == movie_id)
         .order_by(models.Review.created_at.desc())
+        .limit(limit)
         .all()
     )
     return [
@@ -507,7 +520,8 @@ def admin_stats(admin: models.User = Depends(require_admin), db: Session = Depen
 
 
 @app.get("/api/admin/top-searches")
-def top_searches(limit: int = 20, admin: models.User = Depends(require_admin), db: Session = Depends(get_db)):
+def top_searches(limit: int = Query(20, ge=1, le=100),
+                 admin: models.User = Depends(require_admin), db: Session = Depends(get_db)):
     rows = (db.query(models.SearchLog.query, func.count(models.SearchLog.id).label("count"))
             .group_by(models.SearchLog.query).order_by(func.count(models.SearchLog.id).desc())
             .limit(limit).all())
@@ -537,20 +551,16 @@ def health():
 
 
 # ---------------------------------------------------------------------------
-# Static frontend with long-lived cache headers for hashed build assets.
+# Static frontend assets have stable, unversioned paths.
 # ---------------------------------------------------------------------------
-class CachedStaticFiles(StaticFiles):
+class RevalidatingStaticFiles(StaticFiles):
     async def get_response(self, path: str, scope) -> Response:
         response = await super().get_response(path, scope)
-        # index.html must revalidate so deploys show up immediately; other
-        # build assets (js/css/images, usually content-hashed) can be
-        # cached hard by the browser/CDN for a much faster repeat load.
-        if path.endswith("index.html") or path == "":
-            response.headers["Cache-Control"] = "no-cache"
-        else:
-            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        # Revalidate every asset so updated JS/CSS is not hidden behind the
+        # same stable filename after a deploy.
+        response.headers["Cache-Control"] = "no-cache"
         return response
 
 
 FRONTEND_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "frontend")
-app.mount("/", CachedStaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
+app.mount("/", RevalidatingStaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")

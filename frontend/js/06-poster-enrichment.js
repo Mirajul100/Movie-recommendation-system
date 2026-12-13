@@ -9,7 +9,7 @@ async function enrichTitles(titles) {
       );
       Object.entries(data).forEach(([t, v]) => enrichCache.set(t, v));
     } catch (e) {
-      need.forEach((t) => enrichCache.set(t, {}));
+      console.error("Poster enrichment failed", e);
     }
   }
   return Object.fromEntries(titles.map((t) => [t, enrichCache.get(t) || {}]));

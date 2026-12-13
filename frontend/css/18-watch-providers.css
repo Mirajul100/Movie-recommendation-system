@@ -66,12 +66,12 @@
    differently at a glance from "Rent"/"Buy" (paid). */
 .watch-group[data-type="Stream"] .watch-badge,
 .watch-group[data-type="Free"] .watch-badge{
-  border-color: rgba(46, 204, 113, 0.35);
+  border-color: var(--success-border);
 }
 
 .watch-group[data-type="Rent"] .watch-badge,
 .watch-group[data-type="Buy"] .watch-badge{
-  border-color: rgba(245, 197, 24, 0.3);
+  border-color: var(--warning-border);
 }
 
 .watch-providers-skeleton{

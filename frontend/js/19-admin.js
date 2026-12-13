@@ -1,6 +1,6 @@
 /* ---------------------------- admin view ---------------------------- */
 async function renderAdmin() {
-  const el = qs("#admin-view");
+  const el = qs("#view-admin");
   if (!state.user || !state.user.is_admin) {
     el.innerHTML = `<p style="color:var(--text-faint);">Admin access required.</p>`;
     return;
@@ -11,7 +11,7 @@ async function renderAdmin() {
     api("/api/admin/users", { auth: true }),
   ]);
   el.innerHTML = `
-    <div class="section-title" style="margin-bottom:20px;">🛠 Admin Dashboard</div>
+    <div class="section-title admin-title" style="margin-bottom:20px;"><i class="fa-solid fa-wrench" aria-hidden="true"></i> Admin Dashboard</div>
     <div class="admin-stats">
       ${Object.entries(stats)
         .map(
@@ -20,10 +20,10 @@ async function renderAdmin() {
         )
         .join("")}
     </div>
-    <div class="detail-section-title">🔎 Popular Searches</div>
-    <table class="admin-table"><thead><tr><th>Query</th><th>Count</th></tr></thead>
-      <tbody>${searches.map((s) => `<tr><td>${escapeHtml(s.query)}</td><td>${s.count}</td></tr>`).join("") || "<tr><td colspan=2>No searches logged yet</td></tr>"}</tbody></table>
-    <div class="detail-section-title">👤 Users</div>
-    <table class="admin-table"><thead><tr><th>Username</th><th>Email</th><th>Joined</th><th>Admin</th></tr></thead>
-      <tbody>${users.map((u) => `<tr><td>${escapeHtml(u.username)}</td><td>${escapeHtml(u.email)}</td><td>${new Date(u.created_at).toLocaleDateString()}</td><td>${u.is_admin ? "✔" : ""}</td></tr>`).join("")}</tbody></table>`;
+    <div class="detail-section-title"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Popular Searches</div>
+    <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Query</th><th>Count</th></tr></thead>
+      <tbody>${searches.map((s) => `<tr><td>${escapeHtml(s.query)}</td><td>${s.count}</td></tr>`).join("") || "<tr><td colspan=2>No searches logged yet</td></tr>"}</tbody></table></div>
+    <div class="detail-section-title"><i class="fa-solid fa-user-group" aria-hidden="true"></i> Users</div>
+    <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Username</th><th>Email</th><th>Joined</th><th>Admin</th></tr></thead>
+      <tbody>${users.map((u) => `<tr><td>${escapeHtml(u.username)}</td><td>${escapeHtml(u.email)}</td><td>${new Date(u.created_at).toLocaleDateString()}</td><td>${u.is_admin ? "✔" : ""}</td></tr>`).join("")}</tbody></table></div>`;
 }

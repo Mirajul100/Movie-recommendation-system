@@ -38,7 +38,7 @@ function renderWatchBadges(providers) {
         .map((r) => {
           const price = formatWatchPrice(r.price);
           return `
-          <a class="watch-badge" href="${r.url}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(r.provider)}">
+          <a class="watch-badge" href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(r.provider)}">
             <i class="${WATCH_GROUP_ICONS[label] || "fa-solid fa-play"}"></i>
             ${escapeHtml(r.provider)}
             ${price ? `<span class="watch-badge-price">${price}</span>` : ""}

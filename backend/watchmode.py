@@ -18,6 +18,7 @@ import asyncio
 import logging
 import os
 from typing import Optional, Tuple
+from urllib.parse import urlsplit
 
 import httpx
 from dotenv import load_dotenv
@@ -104,7 +105,19 @@ def _normalize(raw_sources: list) -> dict:
         if region and region != "US":
             continue
         label = SOURCE_TYPE_LABELS.get(s.get("type"))
-        if not label or not s.get("web_url"):
+        url = s.get("web_url")
+        try:
+            parsed_url = urlsplit(url) if isinstance(url, str) else None
+        except ValueError:
+            continue
+        if (
+            not label
+            or not parsed_url
+            or parsed_url.scheme != "https"
+            or not parsed_url.netloc
+            or parsed_url.username
+            or parsed_url.password
+        ):
             continue
         dedupe_key = (label, s.get("name"))
         if dedupe_key in seen:
@@ -112,7 +125,7 @@ def _normalize(raw_sources: list) -> dict:
         seen.add(dedupe_key)
         buckets[label].append({
             "provider": s.get("name"),
-            "url": s.get("web_url"),
+            "url": url,
             "price": s.get("price"),
             "format": s.get("format"),
         })

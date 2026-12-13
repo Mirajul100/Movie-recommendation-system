@@ -1,16 +1,25 @@
 from datetime import datetime
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
-class UserCreate(BaseModel):
-    username: str = Field(min_length=3, max_length=30)
-    email: str = Field(min_length=5, max_length=120)
+class PasswordInput(BaseModel):
     password: str = Field(min_length=6)
 
+    @field_validator("password")
+    @classmethod
+    def password_fits_bcrypt(cls, password: str) -> str:
+        if len(password.encode("utf-8")) > 72:
+            raise ValueError("Password must not exceed 72 UTF-8 bytes.")
+        return password
 
-class UserLogin(BaseModel):
+
+class UserCreate(PasswordInput):
+    username: str = Field(min_length=3, max_length=30)
+    email: str = Field(min_length=5, max_length=120)
+
+
+class UserLogin(PasswordInput):
     username: str
-    password: str
 
 
 class UserOut(BaseModel):
@@ -55,7 +64,7 @@ class HistoryCreate(BaseModel):
 
 class CompareRequest(BaseModel):
     title_a: str = Field(min_length=1, max_length=200)
-    title_b: str
+    title_b: str = Field(min_length=1, max_length=200)
 
 
 class ChatRequest(BaseModel):

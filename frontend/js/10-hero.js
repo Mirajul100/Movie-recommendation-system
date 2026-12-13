@@ -6,8 +6,7 @@ async function loadHero() {
   if (movie.backdrop_url)
     qs("#hero-bg").style.backgroundImage = `url('${movie.backdrop_url}')`;
   else
-    qs("#hero-bg").style.background =
-      `linear-gradient(160deg,${gradFor(movie.genres)[0]},${gradFor(movie.genres)[1]})`;
+    qs("#hero-bg").style.background = "var(--surface-strong)";
   qs("#hero-title").textContent = movie.title;
   qs("#hero-overview").textContent = movie.overview || movie.tagline || "";
   qs("#hero-meta").innerHTML = `
@@ -18,13 +17,13 @@ async function loadHero() {
   qs("#hero-watchlist").onclick = () => addToWatchlist(movie);
   qs("#hero-similar").onclick = async () => {
     const recs = await api(`/api/recommend/${movie.id}?limit=12`);
-    renderExplainRow(recs, `Because it's trending: ${movie.title}`);
+    renderExplainRow(recs, `Related to ${movie.title}`);
   };
 }
 function renderExplainRow(items, basis) {
   const container = qs("#rows-container");
   const holder = document.createElement("div");
-  renderRow(holder, { title: "✦ AI Picks For You", sub: basis, items });
+  renderRow(holder, { title: "Similar movies", sub: basis, items });
   container.prepend(holder.firstElementChild);
   holder.firstElementChild?.scrollIntoView({
     behavior: "smooth",
