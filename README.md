@@ -6,8 +6,8 @@ Movie-Recomendation-System/
 │   ├── recommender.py   loads the 4 .pkl files, does the cosine-similarity math
 │   ├── tmdb.py           server-side TMDB proxy (poster/backdrop/cast/trailer)
 │   ├── auth.py           JWT auth (bcrypt password hashing)
-│   ├── models.py/schemas.py/database.py   SQLite via SQLAlchemy (users, favorites,
-│   │                                       watchlist, history, ratings, reviews)
+│   ├── models.py/schemas.py/database.py   SQLite locally or PostgreSQL when configured
+│   │                                       via SQLAlchemy (users, favorites, watchlist, etc.)
 │   └── data/             your 4 pickle files
 └── frontend/            Plain HTML/CSS/JS (no build step)
     ├── index.html
@@ -24,7 +24,11 @@ Before starting, add `MOVIEBD_SECRET_KEY` to the ignored `.env` file. Generate
 a value with `python -c "import secrets; print(secrets.token_urlsafe(32))"`.
 Keep the same value between restarts; changing it invalidates existing login
 tokens. The app will refuse to start if the key is missing or shorter than
-32 bytes, or if it uses the old public development key.
+32 bytes, or if it uses the old public development key. Locally, the app uses
+`moviebd.db` unless `DATABASE_URL` is set. For hosting, set `DATABASE_URL` to
+the PostgreSQL connection URL provided by your host; the app creates its tables
+on startup. Use the `example.env` format as a guide, and keep the real URL
+private.
 
 ```bash
 pip install -r requirements.txt
@@ -89,8 +93,8 @@ So here's exactly how each feature is sourced:
   won't be in it.
 - JWT signing requires a strong `MOVIEBD_SECRET_KEY`; never use a public or
   committed key in a deployed environment.
-- SQLite is fine for a demo; swap `database.py` for Postgres before any
-  real traffic.
+- Hosted PostgreSQL starts with empty application tables; existing SQLite
+  records are not copied automatically.
 
 ## Extending it
 
