@@ -13,7 +13,9 @@ load_dotenv()
 TMDB_API_KEY = os.getenv("TMDB_API")
 TMDB_BASE = os.getenv("TMDB_BASE")
 IMG_BASE = os.getenv("IMG_BASE")
-TMDB_ACTRESS_BASE = os.getenv("TMDB_ACTRESS_BASE")
+TMDB_ACTRESS_BASE = os.getenv("TMDB_ACTRESS_BASE") or (
+    f"{IMG_BASE}/w185" if IMG_BASE else None
+)
 
 logger = logging.getLogger(__name__)
 
@@ -95,7 +97,18 @@ async def _fetch_from_tmdb(title: str) -> Tuple[dict, float]:
             details_resp.raise_for_status()
             d = details_resp.json()
 
-            cast = [c["name"] for c in d.get("credits", {}).get("cast", [])[:6]]
+            cast = [
+                {
+                    "name": person["name"],
+                    "profile_url": (
+                        f"{TMDB_ACTRESS_BASE.rstrip('/')}{person['profile_path']}"
+                        if TMDB_ACTRESS_BASE and person.get("profile_path")
+                        else None
+                    ),
+                }
+                for person in d.get("credits", {}).get("cast", [])[:6]
+                if person.get("name")
+            ]
             crew = d.get("credits", {}).get("crew", [])
             director = next((c["name"] for c in crew if c.get("job") == "Director"), None)
             trailer = next(
@@ -142,8 +155,9 @@ async def _fetch_from_tmdb(title: str) -> Tuple[dict, float]:
 
 async def enrich_by_title(title: str) -> dict:
     """Returns poster/backdrop/runtime/release_date/cast/director/trailer for a
-    title, or an empty-ish dict with placeholders if TMDB has no match / the
-    key isn't configured / the network call fails.
+    title. Cast entries include a name and profile image URL when available.
+    Empty-ish placeholders are returned if TMDB has no match / the key isn't
+    configured / the network call fails.
 
     Cached (success 6h, failure 1min) with stampede protection: if 20
     requests ask for the same uncached title at once, only one network
@@ -165,7 +179,10 @@ async def enrich_by_title(title: str) -> dict:
     # shared by every other request for this title.
     out = dict(result)
     if "cast" in out and isinstance(out["cast"], list):
-        out["cast"] = list(out["cast"])
+        out["cast"] = [
+            dict(person) if isinstance(person, dict) else person
+            for person in out["cast"]
+        ]
     return out
 
 

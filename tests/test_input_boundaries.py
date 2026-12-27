@@ -1,8 +1,10 @@
 import asyncio
 import unittest
+from unittest.mock import AsyncMock, Mock, patch
 
 from pydantic import ValidationError
 
+from backend import tmdb, watchmode
 from backend.cache import TTLCache
 from backend.schemas import UserCreate, UserLogin
 from backend.watchmode import _normalize
@@ -63,6 +65,84 @@ class WatchmodeUrlTests(unittest.TestCase):
                     "price": None,
                     "format": None,
                 }
+            ],
+        )
+
+    def test_sources_request_uses_configured_region(self):
+        client = Mock()
+        response = Mock()
+        response.raise_for_status = Mock()
+        response.json.return_value = []
+        client.get = AsyncMock(return_value=response)
+
+        with (
+            patch.object(watchmode, "WATCHMODE_BASE", "https://api.watchmode.com/v1"),
+            patch.object(watchmode, "WATCHMODE_API_KEY", "test-key"),
+            patch.object(watchmode, "WATCHMODE_REGION", "CA"),
+        ):
+            asyncio.run(watchmode._fetch_sources_raw(client, 123))
+
+        client.get.assert_awaited_once_with(
+            "https://api.watchmode.com/v1/title/123/sources/",
+            params={"apiKey": "test-key", "regions": "CA"},
+        )
+
+    def test_normalize_keeps_sources_for_configured_region(self):
+        with patch.object(watchmode, "WATCHMODE_REGION", "CA"):
+            providers = _normalize([
+                {
+                    "type": "sub",
+                    "name": "US Provider",
+                    "region": "US",
+                    "web_url": "https://us.example/watch",
+                },
+                {
+                    "type": "sub",
+                    "name": "CA Provider",
+                    "region": "CA",
+                    "web_url": "https://ca.example/watch",
+                },
+            ])
+
+        self.assertEqual([row["provider"] for row in providers["Stream"]], ["CA Provider"])
+
+
+class TmdbCastTests(unittest.TestCase):
+    def test_cast_keeps_actor_names_and_profile_image_urls(self):
+        client = Mock()
+        search_response = Mock()
+        search_response.raise_for_status = Mock()
+        search_response.json.return_value = {"results": [{"id": 42}]}
+        details_response = Mock()
+        details_response.raise_for_status = Mock()
+        details_response.json.return_value = {
+            "credits": {
+                "cast": [
+                    {"name": "Actor One", "profile_path": "/actor-one.jpg"},
+                    {"name": "Actor Two", "profile_path": None},
+                ]
+            },
+            "videos": {"results": []},
+        }
+        client.get = AsyncMock(side_effect=[search_response, details_response])
+
+        with (
+            patch.object(tmdb, "get_client", return_value=client),
+            patch.object(tmdb, "TMDB_API_KEY", "test-key"),
+            patch.object(tmdb, "TMDB_BASE", "https://api.example"),
+            patch.object(tmdb, "IMG_BASE", "https://image.example/t/p"),
+            patch.object(tmdb, "TMDB_ACTRESS_BASE", "https://image.example/t/p/w185"),
+        ):
+            result, _ = asyncio.run(tmdb._fetch_from_tmdb("A Movie"))
+
+        self.assertEqual(
+            result["cast"],
+            [
+                {
+                    "name": "Actor One",
+                    "profile_url": "https://image.example/t/p/w185/actor-one.jpg",
+                },
+                {"name": "Actor Two", "profile_url": None},
             ],
         )
 

@@ -147,11 +147,21 @@
   border-radius: 50%;
   background: var(--surface-strong);
   margin: 0 auto 6px;
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
   color: var(--text-dim);
+}
+.cast-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
 }
 .cast-name {
   font-size: 11.5px;

@@ -61,13 +61,22 @@ async function openMovieModal(id) {
       <div class="detail-section-title"><i class="fa-solid fa-users"></i> Cast</div>
       <div class="cast-row">${movie.cast
         .map(
-          (name) => `
-        <div class="cast-chip"><div class="cast-avatar">${name
-          .split(" ")
-          .map((w) => w[0])
-          .slice(0, 2)
-          .join("")}</div><div class="cast-name">${escapeHtml(name)}</div></div>
-      `,
+          (actor) => {
+            const name = typeof actor === "string" ? actor : actor.name;
+            const profileUrl = typeof actor === "string" ? null : actor.profile_url;
+            const initials = name
+              .split(" ")
+              .map((w) => w[0])
+              .slice(0, 2)
+              .join("");
+            return `
+        <div class="cast-chip"><div class="cast-avatar"><span>${escapeHtml(initials)}</span>${
+              profileUrl
+                ? `<img src="${escapeHtml(profileUrl)}" alt="${escapeHtml(name)}" loading="lazy" onerror="this.hidden=true">`
+                : ""
+            }</div><div class="cast-name">${escapeHtml(name)}</div></div>
+      `;
+          },
         )
         .join("")}</div>`
           : ""

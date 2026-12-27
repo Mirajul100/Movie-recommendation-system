@@ -28,8 +28,12 @@ from .cache import watch_mode_cache
 load_dotenv()
 
 WATCHMODE_API_KEY = os.getenv("WATCHMODE_API")
-WATCHMODE_BASE = os.getenv("WATCHMODE_BASE")
-WATCHMODE_REGION = os.getenv("WATCHMODE_REGION", "US") 
+WATCHMODE_BASE = (
+    os.getenv("WATCHMODE_BASE") or "https://api.watchmode.com/v1"
+).rstrip("/")
+WATCHMODE_REGION = (
+    os.getenv("WATCHMODE_REGION") or os.getenv("WATCHMODE_REGIOAN") or "US"
+).upper()
 
 logger = logging.getLogger(__name__)
 
@@ -88,21 +92,21 @@ async def _search_watchmode_id(client: httpx.AsyncClient, title: str) -> Optiona
 async def _fetch_sources_raw(client: httpx.AsyncClient, watchmode_id: int) -> list:
     resp = await client.get(
         f"{WATCHMODE_BASE}/title/{watchmode_id}/sources/",
-        params={"apiKey": WATCHMODE_API_KEY},
+        params={"apiKey": WATCHMODE_API_KEY, "regions": WATCHMODE_REGION},
     )
     resp.raise_for_status()
     return resp.json()
 
 
 def _normalize(raw_sources: list) -> dict:
-    """Group raw Watchmode rows into Stream/Free/Rent/Buy buckets: US
+    """Group raw Watchmode rows into Stream/Free/Rent/Buy buckets: configured
     region only, deduped per (bucket, provider) keeping the cheapest price,
     shaped as plain link-out badges for the frontend."""
     buckets = {"Stream": [], "Free": [], "Rent": [], "Buy": []}
     seen = set()
     for s in raw_sources:
         region = s.get("region")
-        if region and region != "US":
+        if region and region != WATCHMODE_REGION:
             continue
         label = SOURCE_TYPE_LABELS.get(s.get("type"))
         url = s.get("web_url")
