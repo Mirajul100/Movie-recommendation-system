@@ -26,6 +26,10 @@
   .brand {
     font-size: 22px;
   }
+  .brand-logo {
+    width: 26px;
+    height: 26px;
+  }
   .card {
     flex-basis: 132px;
   }

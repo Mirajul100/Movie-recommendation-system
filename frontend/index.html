@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MovieBD — Find your next watch</title>
+    <link rel="icon" type="image/jpeg" href="logo/movie-logo.jpeg" />
+    <link rel="apple-touch-icon" href="logo/movie-logo.jpeg" />
     <link rel="stylesheet" href="css/style.css" />
     <script src="https://kit.fontawesome.com/d57ab9f7f9.js" crossorigin="anonymous"></script>
   </head>
@@ -12,7 +14,10 @@
 
     <!-- ================= NAV ================= -->
     <header id="topnav">
-      <a href="#/home" class="brand" data-nav="home">MOVIE<span>BD</span></a>
+      <a href="#/home" class="brand" data-nav="home" aria-label="MovieBD home">
+        <img class="brand-logo" src="logo/movie-logo.jpeg" alt="" />
+        <span class="brand-name">MOVIE<span style="color: rgba(255, 0, 0, 0.86); font-size: 26px;">BD</span></span>
+      </a>
         <button class="hamburger-btn" id="hamburger-btn" aria-label="Open menu">
           <i class="fa-solid fa-bars"></i>
         </button>

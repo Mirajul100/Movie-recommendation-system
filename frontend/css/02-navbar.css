@@ -27,12 +27,22 @@
   color: var(--primary);
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 9px;
   flex-shrink: 0;
 }
-.brand span {
+.brand-logo {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  object-fit: cover;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  flex-shrink: 0;
+}
+.brand-name,
+.brand-name span {
   color: var(--text);
 }
+
 .nav-links {
   display: flex;
   gap: 20px;
